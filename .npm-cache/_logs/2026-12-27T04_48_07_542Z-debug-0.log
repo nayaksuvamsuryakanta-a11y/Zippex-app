@@ -1,0 +1,135 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Users\nayak\AppData\Roaming\npm\node_modules\npm\bin\npm-cli.js
+1 info using npm@12.2.1
+2 info using node@v24.21.0
+3 silly config load:file:C:\Users\nayak\AppData\Roaming\npm\node_modules\npm\npmrc
+4 silly config load:file:C:\Users\nayak\Desktop\A Karpathy\Zippex app\zippex\.npmrc
+5 silly config load:file:C:\Users\nayak\.npmrc
+6 silly config load:file:C:\Users\nayak\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm install next@15.5.31
+8 verbose argv "install" "next@15.5.31" "--save-exact" "--no-audit" "--no-fund"
+9 verbose logfile logs-max:10 dir:C:\Users\nayak\Desktop\A Karpathy\Zippex app\.npm-cache\_logs\2026-12-27T04_48_07_542Z-
+10 verbose logfile C:\Users\nayak\Desktop\A Karpathy\Zippex app\.npm-cache\_logs\2026-12-27T04_48_07_542Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:2348810240 maxSize:587202560 maxEntrySize:293601280
+13 silly idealTree buildDeps
+14 silly fetch manifest next@15.5.31
+15 silly packumentCache full:https://registry.npmjs.org/next cache-miss
+16 verbose shrinkwrap failed to load node_modules/.package-lock.json out of date, updated: node_modules
+17 http cache https://registry.npmjs.org/next 122ms (cache hit)
+18 silly packumentCache full:https://registry.npmjs.org/next set size:31765526 disposed:false
+19 silly fetch manifest react@19.0.0
+20 silly packumentCache full:https://registry.npmjs.org/react cache-miss
+21 http fetch GET 200 https://registry.npmjs.org/react 265ms (cache revalidated)
+22 silly packumentCache full:https://registry.npmjs.org/react set size:7238141 disposed:false
+23 silly fetch manifest react-dom@19.0.0
+24 silly packumentCache full:https://registry.npmjs.org/react-dom cache-miss
+25 http fetch GET 200 https://registry.npmjs.org/react-dom 81ms (cache revalidated)
+26 silly packumentCache full:https://registry.npmjs.org/react-dom set size:9806459 disposed:false
+27 silly placeDep ROOT next@15.5.31 REPLACE for: zippex@1.0.0 want: 15.5.31
+28 silly fetch manifest @next/env@15.5.31
+29 silly packumentCache full:https://registry.npmjs.org/@next%2fenv cache-miss
+30 silly fetch manifest @next/swc-darwin-x64@15.5.31
+31 silly packumentCache full:https://registry.npmjs.org/@next%2fswc-darwin-x64 cache-miss
+32 silly fetch manifest @next/swc-darwin-arm64@15.5.31
+33 silly packumentCache full:https://registry.npmjs.org/@next%2fswc-darwin-arm64 cache-miss
+34 silly fetch manifest @next/swc-linux-x64-gnu@15.5.31
+35 silly packumentCache full:https://registry.npmjs.org/@next%2fswc-linux-x64-gnu cache-miss
+36 silly fetch manifest @next/swc-linux-x64-musl@15.5.31
+37 silly packumentCache full:https://registry.npmjs.org/@next%2fswc-linux-x64-musl cache-miss
+38 silly fetch manifest @next/swc-win32-x64-msvc@15.5.31
+39 silly packumentCache full:https://registry.npmjs.org/@next%2fswc-win32-x64-msvc cache-miss
+40 silly fetch manifest @next/swc-linux-arm64-gnu@15.5.31
+41 silly packumentCache full:https://registry.npmjs.org/@next%2fswc-linux-arm64-gnu cache-miss
+42 silly fetch manifest @next/swc-linux-arm64-musl@15.5.31
+43 silly packumentCache full:https://registry.npmjs.org/@next%2fswc-linux-arm64-musl cache-miss
+44 silly fetch manifest @next/swc-win32-arm64-msvc@15.5.31
+45 silly packumentCache full:https://registry.npmjs.org/@next%2fswc-win32-arm64-msvc cache-miss
+46 http fetch GET 200 https://registry.npmjs.org/@next%2fenv 279ms (cache revalidated)
+47 silly packumentCache full:https://registry.npmjs.org/@next%2fenv set size:8077051 disposed:false
+48 http fetch GET 200 https://registry.npmjs.org/@next%2fswc-darwin-arm64 349ms (cache revalidated)
+49 silly packumentCache full:https://registry.npmjs.org/@next%2fswc-darwin-arm64 set size:5955487 disposed:false
+50 http fetch GET 200 https://registry.npmjs.org/@next%2fswc-linux-arm64-gnu 432ms (cache revalidated)
+51 silly packumentCache full:https://registry.npmjs.org/@next%2fswc-linux-arm64-gnu set size:5821374 disposed:false
+52 http fetch GET 200 https://registry.npmjs.org/@next%2fswc-linux-arm64-musl 530ms (cache revalidated)
+53 silly packumentCache full:https://registry.npmjs.org/@next%2fswc-linux-arm64-musl set size:5842414 disposed:false
+54 http fetch GET 200 https://registry.npmjs.org/@next%2fswc-linux-x64-gnu 746ms (cache revalidated)
+55 silly packumentCache full:https://registry.npmjs.org/@next%2fswc-linux-x64-gnu set size:6013629 disposed:false
+56 http fetch GET 200 https://registry.npmjs.org/@next%2fswc-win32-arm64-msvc 785ms (cache revalidated)
+57 silly packumentCache full:https://registry.npmjs.org/@next%2fswc-win32-arm64-msvc set size:5801129 disposed:false
+58 http fetch GET 200 https://registry.npmjs.org/@next%2fswc-darwin-x64 848ms (cache revalidated)
+59 silly packumentCache full:https://registry.npmjs.org/@next%2fswc-darwin-x64 set size:5891547 disposed:false
+60 http fetch GET 200 https://registry.npmjs.org/@next%2fswc-win32-x64-msvc 892ms (cache revalidated)
+61 silly packumentCache full:https://registry.npmjs.org/@next%2fswc-win32-x64-msvc set size:5982610 disposed:false
+62 http fetch GET 200 https://registry.npmjs.org/@next%2fswc-linux-x64-musl 930ms (cache revalidated)
+63 silly packumentCache full:https://registry.npmjs.org/@next%2fswc-linux-x64-musl set size:5769923 disposed:false
+64 silly placeDep ROOT @next/env@15.5.31 OK for: next@15.5.31 want: 15.5.31
+65 silly placeDep ROOT @next/swc-darwin-arm64@15.5.31 OK for: next@15.5.31 want: 15.5.31
+66 silly placeDep ROOT @next/swc-darwin-x64@15.5.31 OK for: next@15.5.31 want: 15.5.31
+67 silly placeDep ROOT @next/swc-linux-arm64-gnu@15.5.31 OK for: next@15.5.31 want: 15.5.31
+68 silly placeDep ROOT @next/swc-linux-arm64-musl@15.5.31 OK for: next@15.5.31 want: 15.5.31
+69 silly placeDep ROOT @next/swc-linux-x64-gnu@15.5.31 OK for: next@15.5.31 want: 15.5.31
+70 silly placeDep ROOT @next/swc-linux-x64-musl@15.5.31 OK for: next@15.5.31 want: 15.5.31
+71 silly placeDep ROOT @next/swc-win32-arm64-msvc@15.5.31 OK for: next@15.5.31 want: 15.5.31
+72 silly placeDep ROOT @next/swc-win32-x64-msvc@15.5.31 OK for: next@15.5.31 want: 15.5.31
+73 silly reify mark retired [
+73 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\busboy'
+73 silly reify ]
+74 silly reify mark retired [
+74 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\next',
+74 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\.bin\\next',
+74 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\.bin\\next.cmd',
+74 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\.bin\\next.ps1'
+74 silly reify ]
+75 silly reify mark retired [
+75 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\streamsearch'
+75 silly reify ]
+76 silly reify mark retired [
+76 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\@next\\swc-win32-x64-msvc'
+76 silly reify ]
+77 silly reify mark retired [
+77 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\@next\\env'
+77 silly reify ]
+78 silly reify mark retired [
+78 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\@swc\\counter'
+78 silly reify ]
+79 silly reify moves {
+79 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\busboy': 'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\.busboy-fNVTVk6A',
+79 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\next': 'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\.next-Gg9kgD2w',
+79 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\.bin\\next': 'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\.bin\\.next-dO0IaXeF',
+79 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\.bin\\next.cmd': 'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\.bin\\.next.cmd-xATgbFRr',
+79 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\.bin\\next.ps1': 'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\.bin\\.next.ps1-WiIDo9Us',
+79 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\streamsearch': 'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\.streamsearch-xPgwCa0Y',
+79 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\@next\\swc-win32-x64-msvc': 'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\@next\\.swc-win32-x64-msvc-ymT3EmkN',
+79 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\@next\\env': 'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\@next\\.env-hfuB8c3F',
+79 silly reify   'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\@swc\\counter': 'C:\\Users\\nayak\\Desktop\\A Karpathy\\Zippex app\\zippex\\node_modules\\@swc\\.counter-PHblYoiF'
+79 silly reify }
+80 http cache next@https://registry.npmjs.org/next/-/next-15.5.31.tgz 0ms (cache hit)
+81 http cache @next/env@https://registry.npmjs.org/@next/env/-/env-15.5.31.tgz 0ms (cache hit)
+82 silly tarball no local data for next@https://registry.npmjs.org/next/-/next-15.5.31.tgz. Extracting by manifest.
+83 silly tarball no local data for @next/env@https://registry.npmjs.org/@next/env/-/env-15.5.31.tgz. Extracting by manifest.
+84 http cache @next/swc-win32-x64-msvc@https://registry.npmjs.org/@next/swc-win32-x64-msvc/-/swc-win32-x64-msvc-15.5.31.tgz 0ms (cache hit)
+85 silly tarball no local data for @next/swc-win32-x64-msvc@https://registry.npmjs.org/@next/swc-win32-x64-msvc/-/swc-win32-x64-msvc-15.5.31.tgz. Extracting by manifest.
+86 http fetch GET 200 https://registry.npmjs.org/@next/env/-/env-15.5.31.tgz 134ms (cache miss)
+87 http fetch GET 200 https://registry.npmjs.org/@next/swc-win32-x64-msvc/-/swc-win32-x64-msvc-15.5.31.tgz 9113ms (cache miss)
+88 http fetch GET 200 https://registry.npmjs.org/next/-/next-15.5.31.tgz 30131ms (cache miss)
+89 silly REMOVE node_modules/@swc/counter
+90 silly CHANGE node_modules/@next/env
+91 silly CHANGE node_modules/@next/swc-win32-x64-msvc
+92 silly REMOVE node_modules/streamsearch
+93 silly CHANGE node_modules/next
+94 silly REMOVE node_modules/busboy
+95 warn install-scripts 6 packages had install scripts blocked because they are not covered by allowScripts:
+95 warn install-scripts   @prisma/client@6.7.0 (postinstall: node scripts/postinstall.js)
+95 warn install-scripts   @prisma/engines@6.7.0 (postinstall: node scripts/postinstall.js)
+95 warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+95 warn install-scripts   prisma@6.7.0 (preinstall: node scripts/preinstall-entry.js)
+95 warn install-scripts   sharp@0.34.5 (install: node install/check.js || npm run build)
+95 warn install-scripts   esbuild@0.23.1 (postinstall: node install.js)
+95 warn install-scripts
+95 warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+96 verbose cwd C:\Users\nayak\Desktop\A Karpathy\Zippex app\zippex
+97 verbose os Windows_NT 10.0.26300
+98 verbose node v24.21.0
+99 verbose npm  v12.2.1
+100 verbose exit 0
+101 info ok
