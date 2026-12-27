@@ -1,0 +1,149 @@
+// Zippex — Local zero-Docker SQLite fallback schema (identical models to schema.prisma).
+// Switch with: npm run db:use:sqlite
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// A person who can log in. role is one of: customer | shop | admin | driver
+model User {
+  id              String   @id @default(cuid())
+  mobile          String   @unique
+  name            String?
+  role            String   @default("customer")
+  activePinCode   String?
+  deliveryAddress String?
+  villageSahi     String?
+  landmark        String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  ownedShops     Shop[]   @relation("ShopOwner")
+  customerOrders Order[]  @relation("CustomerOrders")
+  driverProfile  Driver?  @relation("DriverUser")
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  mobile    String
+  code      String // SHA-256 hex digest of the OTP code
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([mobile])
+}
+
+model PinCode {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  city      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Shop {
+  id          String   @id @default(cuid())
+  ownerUserId String
+  name        String
+  mobile      String
+  address     String
+  pinCode     String
+  fssaiNumber String
+  status      String   @default("pending") // pending | approved | rejected | blocked
+  isOpen      Boolean  @default(false)
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner     User       @relation("ShopOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  menuItems MenuItem[]
+  orders    Order[]
+
+  @@index([pinCode, status])
+}
+
+model MenuItem {
+  id           String   @id @default(cuid())
+  shopId       String
+  name         String
+  description  String?
+  price        Int // whole rupees
+  imageUrl     String?
+  category     String?
+  isOutOfStock Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId])
+}
+
+model Order {
+  id               String   @id @default(cuid())
+  orderNumber      String   @unique
+  customerId       String
+  shopId           String
+  driverId         String?
+  status           String   @default("placed") // placed | accepted | picked_up | delivered | rejected | cancelled
+  subtotal         Int
+  deliveryFee      Int
+  commissionAmount Int
+  totalAmount      Int
+  deliveryAddress  String
+  villageSahi      String?
+  landmark         String?
+  paymentType      String   @default("COD") // COD | UPI
+  paymentStatus    String   @default("pending") // pending | paid | cod_collected | failed
+  upiTxnRef        String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  customer User        @relation("CustomerOrders", fields: [customerId], references: [id], onDelete: Cascade)
+  shop     Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  driver   Driver?     @relation(fields: [driverId], references: [id], onDelete: SetNull)
+  items    OrderItem[]
+
+  @@index([customerId])
+  @@index([shopId])
+}
+
+model OrderItem {
+  id           String @id @default(cuid())
+  orderId      String
+  menuItemId   String
+  nameSnapshot String
+  quantity     Int
+  unitPrice    Int
+  lineTotal    Int
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model Driver {
+  id            String  @id @default(cuid())
+  userId        String? @unique
+  name          String
+  mobile        String  @unique
+  vehicleNumber String
+  isAvailable   Boolean @default(true)
+
+  user   User?   @relation("DriverUser", fields: [userId], references: [id], onDelete: SetNull)
+  orders Order[]
+}
+
+model PlatformSetting {
+  id                 String   @id @default("default")
+  commissionPct      Int      @default(10)
+  defaultDeliveryFee Int      @default(25)
+  upiVpaId           String   @default("zippex.aul@upi")
+  upiPayeeName       String   @default("Zippex Aul")
+  updatedAt          DateTime @updatedAt
+}

@@ -2,6 +2,11 @@ import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { jsonError, ok, readJson } from "@/lib/http";
 import { events, publish } from "@/lib/sse";
+import {
+  buildUpiIntentUrl,
+  generateQrDataUrl,
+  resolveUpiConfig,
+} from "@/lib/upi";
 
 export async function GET() {
   const session = await getSession();
@@ -26,6 +31,8 @@ export async function GET() {
       deliveryFee: o.deliveryFee,
       totalAmount: o.totalAmount,
       paymentType: o.paymentType,
+      paymentStatus: o.paymentStatus,
+      upiTxnRef: o.upiTxnRef,
       createdAt: o.createdAt,
       itemCount: o.items.reduce((n, i) => n + i.quantity, 0),
     })),
@@ -41,11 +48,19 @@ export async function POST(req: Request) {
     shopId?: string;
     items?: { menuItemId: string; quantity: number }[];
     deliveryAddress?: string;
+    villageSahi?: string;
+    landmark?: string;
+    paymentType?: string;
+    upiTxnRef?: string;
   }>(req);
 
   const shopId = body?.shopId;
   const items = body?.items;
   const deliveryAddress = body?.deliveryAddress?.trim();
+  const villageSahi = body?.villageSahi?.trim() || null;
+  const landmark = body?.landmark?.trim() || null;
+  const paymentType = body?.paymentType === "UPI" ? "UPI" : "COD";
+  const upiTxnRef = body?.upiTxnRef?.trim() || null;
 
   if (!shopId) return jsonError("Shop is required.", 400);
   if (!items || items.length === 0) return jsonError("Cart is empty.", 400);
@@ -94,6 +109,10 @@ export async function POST(req: Request) {
   const totalAmount = subtotal + deliveryFee;
 
   const orderNumber = `ZPX-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const devAutoConfirmUpi =
+    paymentType === "UPI" &&
+    Boolean(upiTxnRef) &&
+    process.env.DEV_MODE === "true";
 
   const order = await prisma.$transaction(async (tx) => {
     const created = await tx.order.create({
@@ -107,7 +126,11 @@ export async function POST(req: Request) {
         commissionAmount,
         totalAmount,
         deliveryAddress,
-        paymentType: "COD",
+        villageSahi,
+        landmark,
+        paymentType,
+        paymentStatus: devAutoConfirmUpi ? "paid" : "pending",
+        upiTxnRef: paymentType === "UPI" ? upiTxnRef : null,
         items: {
           create: items.map((line) => {
             const item = byId.get(line.menuItemId)!;
@@ -123,8 +146,37 @@ export async function POST(req: Request) {
       },
       include: { items: true, shop: { select: { name: true } } },
     });
+
+    // Persist customer's latest address for faster repeat checkout.
+    await tx.user.update({
+      where: { id: session.id },
+      data: {
+        deliveryAddress,
+        ...(villageSahi ? { villageSahi } : {}),
+        ...(landmark ? { landmark } : {}),
+      },
+    });
+
     return created;
   });
+
+  let upiIntentUrl: string | null = null;
+  let upiQrDataUrl: string | null = null;
+  let upiVpaId: string | null = null;
+  let upiPayeeName: string | null = null;
+
+  if (paymentType === "UPI") {
+    const upi = resolveUpiConfig(setting ?? undefined);
+    upiVpaId = upi.vpaId;
+    upiPayeeName = upi.payeeName;
+    upiIntentUrl = buildUpiIntentUrl({
+      vpaId: upi.vpaId,
+      payeeName: upi.payeeName,
+      amount: totalAmount,
+      orderId: order.id,
+    });
+    upiQrDataUrl = await generateQrDataUrl(upiIntentUrl);
+  }
 
   // Notify the shop and the admin panel in real time.
   publish(events.shop(shopId), {
@@ -136,34 +188,30 @@ export async function POST(req: Request) {
     order: { id: order.id, orderNumber: order.orderNumber, shopName: shop.name },
   });
 
-  return ok({ order: serializeOrder(order) }, 201);
-}
-
-function serializeOrder(o: {
-  id: string;
-  orderNumber: string;
-  status: string;
-  subtotal: number;
-  deliveryFee: number;
-  commissionAmount: number;
-  totalAmount: number;
-  deliveryAddress: string;
-  paymentType: string;
-  createdAt: Date;
-  shop: { name: string };
-  items: { nameSnapshot: string; quantity: number; unitPrice: number }[];
-}) {
-  return {
-    id: o.id,
-    orderNumber: o.orderNumber,
-    shopName: o.shop.name,
-    status: o.status,
-    subtotal: o.subtotal,
-    deliveryFee: o.deliveryFee,
-    totalAmount: o.totalAmount,
-    deliveryAddress: o.deliveryAddress,
-    paymentType: o.paymentType,
-    createdAt: o.createdAt,
-    items: o.items,
-  };
+  return ok(
+    {
+      order: {
+        id: order.id,
+        orderNumber: order.orderNumber,
+        shopName: order.shop.name,
+        status: order.status,
+        subtotal: order.subtotal,
+        deliveryFee: order.deliveryFee,
+        totalAmount: order.totalAmount,
+        deliveryAddress: order.deliveryAddress,
+        villageSahi: order.villageSahi,
+        landmark: order.landmark,
+        paymentType: order.paymentType,
+        paymentStatus: order.paymentStatus,
+        upiTxnRef: order.upiTxnRef,
+        upiIntentUrl,
+        upiQrDataUrl,
+        upiVpaId,
+        upiPayeeName,
+        createdAt: order.createdAt,
+        items: order.items,
+      },
+    },
+    201
+  );
 }

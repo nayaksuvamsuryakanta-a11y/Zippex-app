@@ -5,8 +5,10 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { CustomerNav } from "@/components/CustomerNav";
 import { OrderTimeline } from "@/components/OrderTimeline";
+import { PaymentBadge } from "@/components/PaymentBadge";
 import { OrderStatusBadge } from "@/components/StatusBadge";
 import { useSse } from "@/hooks/useSse";
+import { tr, useLang } from "@/lib/i18n";
 import { formatDate, inr } from "@/lib/utils";
 
 type OrderDetail = {
@@ -19,7 +21,15 @@ type OrderDetail = {
   deliveryFee: number;
   totalAmount: number;
   deliveryAddress: string;
+  villageSahi: string | null;
+  landmark: string | null;
   paymentType: string;
+  paymentStatus: string;
+  upiTxnRef: string | null;
+  upiIntentUrl: string | null;
+  upiQrDataUrl: string | null;
+  upiVpaId: string | null;
+  upiPayeeName: string | null;
   createdAt: string;
   updatedAt: string;
   items: {
@@ -34,11 +44,15 @@ type OrderDetail = {
 export default function CustomerOrderDetailPage() {
   const params = useParams<{ id: string }>();
   const orderId = params?.id;
+  const [lang] = useLang();
 
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
+  const [utrInput, setUtrInput] = useState("");
+  const [confirmingUpi, setConfirmingUpi] = useState(false);
 
   const loadOrder = useCallback(async () => {
     if (!orderId) return;
@@ -50,19 +64,24 @@ export default function CustomerOrderDetailPage() {
         return;
       }
       setOrder(data);
+      if (data.upiTxnRef && !utrInput) setUtrInput(data.upiTxnRef);
       setError(null);
     } finally {
       setLoading(false);
     }
-  }, [orderId]);
+  }, [orderId, utrInput]);
 
   useEffect(() => {
     loadOrder();
   }, [loadOrder]);
 
-  useSse(orderId ? `order:${orderId}` : null, () => {
-    loadOrder();
-  }, 5000);
+  useSse(
+    orderId ? `order:${orderId}` : null,
+    () => {
+      loadOrder();
+    },
+    5000
+  );
 
   async function handleCancel() {
     if (!order) return;
@@ -86,8 +105,38 @@ export default function CustomerOrderDetailPage() {
     }
   }
 
-  const canCancel =
-    order && ["placed", "accepted"].includes(order.status);
+  async function handleConfirmUpi(e?: React.FormEvent, devQuick = false) {
+    if (e) e.preventDefault();
+    if (!order) return;
+    setConfirmingUpi(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/customer/orders/${order.id}/payment`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          upiTxnRef: utrInput.trim() || undefined,
+          confirmPaid: devQuick || true,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Could not submit UPI payment.");
+        return;
+      }
+      setNotice(data.message || "Payment updated.");
+      await loadOrder();
+    } finally {
+      setConfirmingUpi(false);
+    }
+  }
+
+  const canCancel = order && ["placed", "accepted"].includes(order.status);
+  const showUpiPayBox =
+    order &&
+    order.paymentType === "UPI" &&
+    !["cancelled", "rejected"].includes(order.status);
 
   return (
     <div className="min-h-screen">
@@ -98,7 +147,7 @@ export default function CustomerOrderDetailPage() {
           href="/customer/orders"
           className="text-xs font-semibold text-slate-600 hover:text-brand-600"
         >
-          ← Back to orders
+          ← {tr("orders", lang)}
         </Link>
 
         {loading ? (
@@ -128,8 +177,12 @@ export default function CustomerOrderDetailPage() {
                     <span className="font-mono">{order.shopMobile}</span>
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <OrderStatusBadge status={order.status} />
+                  <PaymentBadge
+                    paymentType={order.paymentType}
+                    paymentStatus={order.paymentStatus}
+                  />
                   {canCancel && (
                     <button
                       type="button"
@@ -137,12 +190,17 @@ export default function CustomerOrderDetailPage() {
                       disabled={cancelling}
                       className="btn-danger px-3 py-1.5 text-xs"
                     >
-                      {cancelling ? "Cancelling..." : "Cancel Order"}
+                      {cancelling ? "..." : tr("cancelOrder", lang)}
                     </button>
                   )}
                 </div>
               </div>
 
+              {notice && (
+                <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
+                  {notice}
+                </div>
+              )}
               {error && (
                 <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
                   {error}
@@ -156,6 +214,74 @@ export default function CustomerOrderDetailPage() {
                 Live updates enabled (SSE + auto-refresh)
               </p>
             </section>
+
+            {/* UPI QR & Confirmation Box */}
+            {showUpiPayBox && (
+              <section className="card border-indigo-200 bg-indigo-50/40 p-5">
+                <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                  {order.upiQrDataUrl && (
+                    <div className="shrink-0 self-center rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+                      <img
+                        src={order.upiQrDataUrl}
+                        alt="UPI Payment QR"
+                        className="h-44 w-44"
+                      />
+                    </div>
+                  )}
+                  <div className="flex-1 space-y-2.5">
+                    <h2 className="text-base font-bold text-slate-900">
+                      {tr("upiLabel", lang)} — {inr(order.totalAmount)}
+                    </h2>
+                    <p className="text-xs text-slate-600">
+                      Payee:{" "}
+                      <strong>{order.upiPayeeName || "Zippex Aul"}</strong> ·
+                      UPI ID:{" "}
+                      <code className="rounded bg-white px-1.5 py-0.5 font-mono font-bold text-indigo-800">
+                        {order.upiVpaId || "zippex.aul@upi"}
+                      </code>
+                    </p>
+                    {order.upiIntentUrl && (
+                      <a
+                        href={order.upiIntentUrl}
+                        className="btn-primary inline-flex px-4 py-2 text-xs"
+                      >
+                        📱 Open UPI App (PhonePe / GPay / Paytm)
+                      </a>
+                    )}
+
+                    {order.paymentStatus === "paid" ? (
+                      <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
+                        Payment confirmed ✓
+                        {order.upiTxnRef && (
+                          <span className="ml-2 font-mono">
+                            UTR: {order.upiTxnRef}
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <form
+                        onSubmit={(e) => handleConfirmUpi(e, false)}
+                        className="flex flex-col gap-2 pt-1 sm:flex-row"
+                      >
+                        <input
+                          value={utrInput}
+                          onChange={(e) => setUtrInput(e.target.value)}
+                          placeholder="Enter 12-digit UTR / Ref ID"
+                          className="input flex-1 bg-white font-mono text-xs"
+                        />
+                        <button
+                          type="submit"
+                          disabled={confirmingUpi}
+                          className="btn-success whitespace-nowrap px-4 py-2 text-xs"
+                        >
+                          {confirmingUpi ? "Saving..." : "Confirm Paid via UPI"}
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                </div>
+              </section>
+            )}
 
             <section className="card p-5">
               <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
@@ -200,8 +326,22 @@ export default function CustomerOrderDetailPage() {
 
             <section className="card p-5">
               <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
-                Delivery Address
+                {tr("deliveryAddress", lang)}
               </h2>
+              {(order.villageSahi || order.landmark) && (
+                <div className="mt-2 flex flex-wrap gap-2 text-xs font-semibold">
+                  {order.villageSahi && (
+                    <span className="rounded-full bg-brand-50 px-2.5 py-1 text-brand-800">
+                      📍 {order.villageSahi}
+                    </span>
+                  )}
+                  {order.landmark && (
+                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">
+                      Near {order.landmark}
+                    </span>
+                  )}
+                </div>
+              )}
               <p className="mt-2 text-sm text-slate-800">
                 {order.deliveryAddress}
               </p>

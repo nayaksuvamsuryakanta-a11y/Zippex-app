@@ -38,7 +38,11 @@ function serializeOrder(o: {
   deliveryFee: number;
   totalAmount: number;
   deliveryAddress: string;
+  villageSahi: string | null;
+  landmark: string | null;
   paymentType: string;
+  paymentStatus: string;
+  upiTxnRef: string | null;
   createdAt: Date;
   updatedAt: Date;
   shop: { id: string; name: string; mobile: string; address: string; pinCode: string };
@@ -59,7 +63,11 @@ function serializeOrder(o: {
     deliveryFee: o.deliveryFee,
     totalAmount: o.totalAmount,
     deliveryAddress: o.deliveryAddress,
+    villageSahi: o.villageSahi,
+    landmark: o.landmark,
     paymentType: o.paymentType,
+    paymentStatus: o.paymentStatus,
+    upiTxnRef: o.upiTxnRef,
     createdAt: o.createdAt,
     updatedAt: o.updatedAt,
     shop: o.shop,

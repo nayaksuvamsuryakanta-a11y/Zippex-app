@@ -4,9 +4,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { getCartCount, loadCart } from "@/lib/cart";
+import { tr, useLang } from "@/lib/i18n";
 
 export function CustomerNav({ userLabel }: { userLabel?: string }) {
   const pathname = usePathname();
+  const [lang] = useLang();
   const [cartCount, setCartCount] = useState(0);
 
   useEffect(() => {
@@ -27,18 +29,19 @@ export function CustomerNav({ userLabel }: { userLabel?: string }) {
       items={[
         {
           href: "/customer",
-          label: "Shops",
+          label: tr("shops", lang),
           active:
             pathname === "/customer" || pathname.startsWith("/customer/shops"),
         },
         {
           href: "/customer/cart",
-          label: cartCount > 0 ? `Cart (${cartCount})` : "Cart",
+          label:
+            cartCount > 0 ? `${tr("cart", lang)} (${cartCount})` : tr("cart", lang),
           active: pathname === "/customer/cart",
         },
         {
           href: "/customer/orders",
-          label: "Orders",
+          label: tr("orders", lang),
           active: pathname.startsWith("/customer/orders"),
         },
       ]}

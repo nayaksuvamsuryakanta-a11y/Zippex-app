@@ -1,3 +1,6 @@
+"use client";
+
+import { tr, useLang } from "@/lib/i18n";
 import { SHOP_STATUS_LABELS, STATUS_LABELS } from "@/lib/utils";
 
 const ORDER_STYLES: Record<string, string> = {
@@ -41,6 +44,7 @@ export function ShopStatusBadge({ status }: { status: string }) {
 }
 
 export function OpenClosedBadge({ isOpen }: { isOpen: boolean }) {
+  const [lang] = useLang();
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
@@ -54,7 +58,7 @@ export function OpenClosedBadge({ isOpen }: { isOpen: boolean }) {
           isOpen ? "bg-emerald-500" : "bg-slate-400"
         }`}
       />
-      {isOpen ? "Open" : "Closed"}
+      {isOpen ? tr("open", lang) : tr("closed", lang)}
     </span>
   );
 }

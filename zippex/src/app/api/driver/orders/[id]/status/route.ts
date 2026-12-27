@@ -46,7 +46,12 @@ export async function PATCH(
 
   const updated = await prisma.order.update({
     where: { id },
-    data: { status: transition.to },
+    data: {
+      status: transition.to,
+      ...(transition.to === "delivered" && order.paymentType === "COD"
+        ? { paymentStatus: "cod_collected" }
+        : {}),
+    },
   });
 
   if (transition.to === "delivered") {

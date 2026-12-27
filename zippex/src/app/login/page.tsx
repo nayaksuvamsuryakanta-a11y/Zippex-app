@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { LanguageToggle } from "@/components/LanguageToggle";
+import { tr, useLang } from "@/lib/i18n";
 
 const DEMO_ACCOUNTS = [
   { label: "Customer (Aul 754219)", mobile: "9876543210", role: "customer" },
@@ -17,6 +19,7 @@ const DEMO_ACCOUNTS = [
 
 function LoginForm() {
   const router = useRouter();
+  const [lang] = useLang();
   const searchParams = useSearchParams();
   const initialMobile = searchParams.get("mobile") || "";
   const nextUrl = searchParams.get("next") || "";
@@ -93,6 +96,9 @@ function LoginForm() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-10">
+      <div className="mb-4">
+        <LanguageToggle />
+      </div>
       <Link href="/" className="mb-6 flex items-center gap-2">
         <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-lg font-black text-white shadow">
           Z
@@ -237,7 +243,7 @@ function LoginForm() {
         href="/"
         className="mt-5 text-xs font-medium text-slate-500 hover:text-slate-800"
       >
-        ← Back to home
+        ← {tr("backHome", lang)}
       </Link>
     </div>
   );

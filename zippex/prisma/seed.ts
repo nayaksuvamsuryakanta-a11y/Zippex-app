@@ -5,6 +5,15 @@ const prisma = new PrismaClient();
 const img = (seed: string) => `https://picsum.photos/seed/${seed}/400/300`;
 
 async function main() {
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.ALLOW_PROD_SEED !== "true"
+  ) {
+    throw new Error(
+      "Refusing to run destructive seed in NODE_ENV=production. Set ALLOW_PROD_SEED=true to override."
+    );
+  }
+
   console.log("Seeding Zippex (Aul, Kendrapara, Odisha) database...");
 
   // Wipe existing data (respecting FK order)
@@ -20,7 +29,13 @@ async function main() {
 
   // ---- Platform settings ----
   await prisma.platformSetting.create({
-    data: { id: "default", commissionPct: 10, defaultDeliveryFee: 25 },
+    data: {
+      id: "default",
+      commissionPct: 10,
+      defaultDeliveryFee: 25,
+      upiVpaId: process.env.UPI_VPA_ID || "zippex.aul@upi",
+      upiPayeeName: process.env.UPI_PAYEE_NAME || "Zippex Aul",
+    },
   });
 
   // ---- PIN codes (Kendrapara District, Odisha) ----
@@ -44,8 +59,10 @@ async function main() {
       name: "Rahul Mohanty",
       role: "customer",
       activePinCode: "754219",
+      villageSahi: "Balisahi",
+      landmark: "Aul Bus Stand",
       deliveryAddress:
-        "Balisahi, Ward 4, Near Aul Bus Stand, Block: Aul, Kendrapara, Odisha - 754219",
+        "Ward 4, Balisahi, Near Aul Bus Stand, Block: Aul, Dist: Kendrapara, Odisha - 754219",
     },
   });
   await prisma.user.create({

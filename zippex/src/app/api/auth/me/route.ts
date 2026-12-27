@@ -16,6 +16,8 @@ export async function GET() {
     role: user.role,
     activePinCode: user.activePinCode,
     deliveryAddress: user.deliveryAddress,
+    villageSahi: user.villageSahi,
+    landmark: user.landmark,
     driverId: session.driverId ?? null,
   });
 }

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { jsonError, ok, readJson } from "@/lib/http";
 import { setSessionCookie, type SessionUser } from "@/lib/auth";
+import { OTP_MAX_ATTEMPTS, verifyOtpHash } from "@/lib/otp";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
@@ -10,11 +11,34 @@ export async function POST(req: Request) {
   if (!mobile || !code) return jsonError("Mobile and OTP are required.", 400);
 
   const record = await prisma.otpCode.findFirst({
-    where: { mobile, code },
+    where: { mobile },
     orderBy: { createdAt: "desc" },
   });
   if (!record || record.expiresAt < new Date()) {
     return jsonError("Invalid or expired OTP.", 401);
+  }
+
+  if (record.attempts >= OTP_MAX_ATTEMPTS) {
+    await prisma.otpCode.deleteMany({ where: { mobile } });
+    return jsonError(
+      "Too many invalid OTP attempts. Please request a new OTP.",
+      429
+    );
+  }
+
+  const valid = verifyOtpHash(mobile, code, record.code);
+  if (!valid) {
+    await prisma.otpCode.update({
+      where: { id: record.id },
+      data: { attempts: { increment: 1 } },
+    });
+    const remaining = Math.max(0, OTP_MAX_ATTEMPTS - (record.attempts + 1));
+    return jsonError(
+      remaining > 0
+        ? `Invalid OTP. ${remaining} attempt(s) remaining.`
+        : "Invalid OTP. Request a new OTP.",
+      401
+    );
   }
 
   await prisma.otpCode.deleteMany({ where: { mobile } });

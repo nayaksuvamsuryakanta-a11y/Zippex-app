@@ -49,7 +49,13 @@ export async function PATCH(
 
   const updated = await prisma.order.update({
     where: { id },
-    data: { status: transition.to, driverId },
+    data: {
+      status: transition.to,
+      driverId,
+      ...(action === "delivered" && order.paymentType === "COD"
+        ? { paymentStatus: "cod_collected" }
+        : {}),
+    },
   });
 
   // Ensure the assigned driver stays available once the delivery completes.

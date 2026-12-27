@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Navbar } from "@/components/Navbar";
+import { PaymentBadge } from "@/components/PaymentBadge";
 import {
   ShopMenuManager,
   type ShopMenuItem,
@@ -13,6 +14,7 @@ import {
   ShopStatusBadge,
 } from "@/components/StatusBadge";
 import { useSse } from "@/hooks/useSse";
+import { tr, useLang } from "@/lib/i18n";
 import { formatDate, inr } from "@/lib/utils";
 
 type ShopInfo = {
@@ -49,6 +51,8 @@ type ShopOrder = {
   totalAmount: number;
   deliveryAddress: string;
   paymentType: string;
+  paymentStatus: string;
+  upiTxnRef: string | null;
   createdAt: string;
   driver: { name: string; mobile: string } | null;
   items: {
@@ -63,6 +67,7 @@ type ShopOrder = {
 type Tab = "orders" | "menu" | "history";
 
 export default function ShopDashboardPage() {
+  const [lang] = useLang();
   const [tab, setTab] = useState<Tab>("orders");
   const [shop, setShop] = useState<ShopInfo | null | undefined>(undefined);
   const [stats, setStats] = useState<ShopStats | null>(null);
@@ -252,8 +257,8 @@ export default function ShopDashboardPage() {
                 {toggling
                   ? "Updating..."
                   : shop.isOpen
-                  ? "Set Shop Closed"
-                  : "Go Online (Open)"}
+                  ? tr("goOffline", lang)
+                  : tr("goOnline", lang)}
               </button>
             </section>
 
@@ -319,7 +324,7 @@ export default function ShopDashboardPage() {
                     : "bg-white text-slate-700 hover:bg-slate-100"
                 }`}
               >
-                Live Orders ({incomingOrders.length})
+                {tr("liveOrders", lang)} ({incomingOrders.length})
               </button>
               <button
                 type="button"
@@ -330,7 +335,7 @@ export default function ShopDashboardPage() {
                     : "bg-white text-slate-700 hover:bg-slate-100"
                 }`}
               >
-                Menu ({items.length})
+                {tr("menu", lang)} ({items.length})
               </button>
               <button
                 type="button"
@@ -341,7 +346,7 @@ export default function ShopDashboardPage() {
                     : "bg-white text-slate-700 hover:bg-slate-100"
                 }`}
               >
-                Order History ({historyOrders.length})
+                {tr("orderHistory", lang)} ({historyOrders.length})
               </button>
             </div>
 
@@ -367,6 +372,10 @@ export default function ShopDashboardPage() {
                                 {order.orderNumber}
                               </span>
                               <OrderStatusBadge status={order.status} />
+                              <PaymentBadge
+                                paymentType={order.paymentType}
+                                paymentStatus={order.paymentStatus}
+                              />
                             </div>
                             <p className="mt-1 text-sm font-bold text-slate-900">
                               {order.customerName || "Customer"} ·{" "}
@@ -419,7 +428,7 @@ export default function ShopDashboardPage() {
                                   onClick={() => orderAction(order.id, "accept")}
                                   className="btn-success px-4 py-2 text-xs"
                                 >
-                                  Accept Order
+                                  {tr("acceptOrder", lang)}
                                 </button>
                                 <button
                                   type="button"
@@ -427,7 +436,7 @@ export default function ShopDashboardPage() {
                                   onClick={() => orderAction(order.id, "reject")}
                                   className="btn-danger px-4 py-2 text-xs"
                                 >
-                                  Reject
+                                  {tr("rejectOrder", lang)}
                                 </button>
                               </>
                             )}

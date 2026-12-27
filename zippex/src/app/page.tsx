@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
+import { LandingHeaderActions, LandingHero } from "@/components/LandingHero";
 
 export const dynamic = "force-dynamic";
 
@@ -79,55 +80,17 @@ export default async function HomePage() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            {session ? (
-              <>
-                <span className="hidden text-xs font-medium text-slate-600 sm:inline">
-                  Signed in as <strong>{session.name || session.mobile}</strong>{" "}
-                  ({session.role})
-                </span>
-                <Link href={myHome} className="btn-primary px-4 py-2 text-xs">
-                  Open {session.role} panel
-                </Link>
-              </>
-            ) : (
-              <Link href="/login" className="btn-primary px-4 py-2 text-xs">
-                Login with OTP
-              </Link>
-            )}
-          </div>
+          <LandingHeaderActions
+            isSignedIn={Boolean(session)}
+            userLabel={session?.name || session?.mobile || ""}
+            role={session?.role || ""}
+            myHome={myHome}
+          />
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-12">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
-            ⚡ ନମସ୍କାର! Fast delivery in Aul, Kendrapara (754219)
-          </span>
-          <h1 className="mt-4 text-4xl font-black tracking-tight text-slate-900 sm:text-5xl">
-            Zippex — Aul, Kendrapara.
-          </h1>
-          <p className="mt-4 text-base text-slate-600">
-            କିରାଣା, ପରିବା, ମାଛ, ଦୁଧ &amp; daily essentials from trusted local
-            shops across Aul &amp; Pattamundai. Cash on Delivery (₹) default.
-            In dev mode, OTP is{" "}
-            <code className="rounded bg-slate-200 px-1.5 py-0.5 font-mono text-sm font-bold text-slate-900">
-              123456
-            </code>
-            .
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/login" className="btn-primary px-6 py-3">
-              Sign in with Mobile OTP
-            </Link>
-            <Link
-              href={session ? myHome : "/login?next=/customer"}
-              className="btn-secondary px-6 py-3"
-            >
-              Browse as Customer
-            </Link>
-          </div>
-        </div>
+        <LandingHero browseHref={session ? myHome : "/login?next=/customer"} />
 
         <section className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {roles.map((r) => (

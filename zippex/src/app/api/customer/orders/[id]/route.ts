@@ -2,6 +2,11 @@ import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { jsonError, ok, readJson } from "@/lib/http";
 import { events, publish } from "@/lib/sse";
+import {
+  buildUpiIntentUrl,
+  generateQrDataUrl,
+  resolveUpiConfig,
+} from "@/lib/upi";
 
 export async function GET(
   _req: Request,
@@ -24,6 +29,27 @@ export async function GET(
     return jsonError("Not authorized.", 403);
   }
 
+  let upiIntentUrl: string | null = null;
+  let upiQrDataUrl: string | null = null;
+  let upiVpaId: string | null = null;
+  let upiPayeeName: string | null = null;
+
+  if (order.paymentType === "UPI") {
+    const setting = await prisma.platformSetting.findUnique({
+      where: { id: "default" },
+    });
+    const upi = resolveUpiConfig(setting ?? undefined);
+    upiVpaId = upi.vpaId;
+    upiPayeeName = upi.payeeName;
+    upiIntentUrl = buildUpiIntentUrl({
+      vpaId: upi.vpaId,
+      payeeName: upi.payeeName,
+      amount: order.totalAmount,
+      orderId: order.id,
+    });
+    upiQrDataUrl = await generateQrDataUrl(upiIntentUrl);
+  }
+
   return ok({
     id: order.id,
     orderNumber: order.orderNumber,
@@ -35,7 +61,15 @@ export async function GET(
     commissionAmount: order.commissionAmount,
     totalAmount: order.totalAmount,
     deliveryAddress: order.deliveryAddress,
+    villageSahi: order.villageSahi,
+    landmark: order.landmark,
     paymentType: order.paymentType,
+    paymentStatus: order.paymentStatus,
+    upiTxnRef: order.upiTxnRef,
+    upiIntentUrl,
+    upiQrDataUrl,
+    upiVpaId,
+    upiPayeeName,
     createdAt: order.createdAt,
     updatedAt: order.updatedAt,
     items: order.items,

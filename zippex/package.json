@@ -11,15 +11,21 @@
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
-    "db:seed": "prisma db seed"
+    "db:seed": "prisma db seed",
+    "db:use:sqlite": "node scripts/switch-prisma-schema.mjs sqlite",
+    "db:use:postgres": "node scripts/switch-prisma-schema.mjs postgres",
+    "db:postgres:generate": "prisma generate --schema prisma/schema.postgres.prisma",
+    "db:postgres:push": "prisma db push --schema prisma/schema.postgres.prisma"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/client": "6.7.0",
+    "@types/qrcode": "^1.5.6",
     "jose": "5.9.6",
     "next": "15.5.31",
+    "qrcode": "^1.5.4",
     "react": "19.0.0",
     "react-dom": "19.0.0"
   },

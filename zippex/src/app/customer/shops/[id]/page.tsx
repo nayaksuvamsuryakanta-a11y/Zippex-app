@@ -13,6 +13,7 @@ import {
   saveCart,
   type CartState,
 } from "@/lib/cart";
+import { tr, useLang } from "@/lib/i18n";
 import { inr } from "@/lib/utils";
 
 type MenuItem = {
@@ -38,6 +39,7 @@ type ShopDetail = {
 export default function ShopMenuPage() {
   const params = useParams<{ id: string }>();
   const shopId = params?.id;
+  const [lang] = useLang();
 
   const [shop, setShop] = useState<ShopDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -278,7 +280,7 @@ export default function ShopMenuPage() {
                           )}
                           {item.isOutOfStock && (
                             <span className="absolute left-2 top-2 rounded-full bg-slate-900/85 px-2.5 py-0.5 text-[11px] font-bold text-white">
-                              Out of stock
+                              {tr("outOfStock", lang)}
                             </span>
                           )}
                           {item.category && (
@@ -333,7 +335,7 @@ export default function ShopMenuPage() {
                                 onClick={() => addItem(item)}
                                 className="rounded-lg border border-brand-600 bg-brand-50 px-3.5 py-1.5 text-xs font-bold text-brand-700 hover:bg-brand-600 hover:text-white"
                               >
-                                + Add
+                                {tr("addToCart", lang)}
                               </button>
                             )}
                           </div>

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CustomerNav } from "@/components/CustomerNav";
 import { OpenClosedBadge } from "@/components/StatusBadge";
 import { getCartCount, getCartSubtotal, loadCart, type CartState } from "@/lib/cart";
+import { tr, useLang } from "@/lib/i18n";
 import { inr } from "@/lib/utils";
 
 type PinOption = { id: string; code: string; city: string; isActive: boolean };
@@ -18,6 +19,7 @@ type ShopSummary = {
 };
 
 export default function CustomerHomePage() {
+  const [lang] = useLang();
   const [userName, setUserName] = useState<string>("");
   const [activePin, setActivePin] = useState<string>("");
   const [pinInput, setPinInput] = useState<string>("");
@@ -172,7 +174,7 @@ export default function CustomerHomePage() {
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
-                Delivery Location · Aul, Kendrapara
+                {tr("deliveryLocation", lang)}
               </p>
               <h1 className="mt-1 text-2xl font-black text-slate-900">
                 {activePin
@@ -207,7 +209,7 @@ export default function CustomerHomePage() {
                 disabled={savingPin}
                 className="btn-primary whitespace-nowrap"
               >
-                {savingPin ? "Updating..." : "Change PIN"}
+                {savingPin ? "..." : tr("changePin", lang)}
               </button>
             </form>
           </div>
@@ -215,7 +217,7 @@ export default function CustomerHomePage() {
           {pinOptions.length > 0 && (
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold text-slate-500">
-                Available PINs:
+                {tr("availablePins", lang)}
               </span>
               {pinOptions.map((pin) => (
                 <button
@@ -268,7 +270,7 @@ export default function CustomerHomePage() {
                 🏪
               </div>
               <h2 className="mt-4 text-lg font-bold text-slate-900">
-                No shops available for PIN {activePin || "—"}
+                {tr("noShopsTitle", lang)} {activePin || "—"}
               </h2>
               <p className="mt-1 max-w-md text-sm text-slate-500">
                 We don&apos;t have any approved shops delivering to this PIN
@@ -313,7 +315,7 @@ export default function CustomerHomePage() {
                       <span className="text-slate-600">
                         {shop.itemCount} items
                       </span>
-                      <span className="text-brand-600">Browse menu →</span>
+                      <span className="text-brand-600">{tr("browseMenu", lang)}</span>
                     </div>
                   </div>
                 </Link>

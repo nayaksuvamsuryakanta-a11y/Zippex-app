@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Navbar } from "@/components/Navbar";
+import { PaymentBadge } from "@/components/PaymentBadge";
 import { OrderStatusBadge } from "@/components/StatusBadge";
 import { useSse } from "@/hooks/useSse";
+import { tr, useLang } from "@/lib/i18n";
 import { formatDate, inr } from "@/lib/utils";
 
 type DriverInfo = {
@@ -29,7 +31,11 @@ type DriverOrder = {
   deliveryFee: number;
   totalAmount: number;
   deliveryAddress: string;
+  villageSahi: string | null;
+  landmark: string | null;
   paymentType: string;
+  paymentStatus: string;
+  upiTxnRef: string | null;
   createdAt: string;
   updatedAt: string;
   shop: {
@@ -53,6 +59,7 @@ type DriverOrder = {
 type Tab = "available" | "active" | "completed";
 
 export default function DriverDashboardPage() {
+  const [lang] = useLang();
   const [tab, setTab] = useState<Tab>("available");
   const [driver, setDriver] = useState<DriverInfo | null | undefined>(undefined);
   const [stats, setStats] = useState<DriverStats | null>(null);
@@ -233,7 +240,7 @@ export default function DriverDashboardPage() {
                         driver.isAvailable ? "bg-emerald-500" : "bg-slate-400"
                       }`}
                     />
-                    {driver.isAvailable ? "Online" : "Offline"}
+                    {driver.isAvailable ? tr("online", lang) : tr("offline", lang)}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-slate-500">
@@ -315,7 +322,7 @@ export default function DriverDashboardPage() {
                     : "bg-white text-slate-700 hover:bg-slate-100"
                 }`}
               >
-                Available Orders ({available.length})
+                {tr("availableOrders", lang)} ({available.length})
               </button>
               <button
                 type="button"
@@ -326,7 +333,7 @@ export default function DriverDashboardPage() {
                     : "bg-white text-slate-700 hover:bg-slate-100"
                 }`}
               >
-                My Active Deliveries ({active.length})
+                {tr("activeDeliveries", lang)} ({active.length})
               </button>
               <button
                 type="button"
@@ -337,7 +344,7 @@ export default function DriverDashboardPage() {
                     : "bg-white text-slate-700 hover:bg-slate-100"
                 }`}
               >
-                Completed History ({completed.length})
+                {tr("completedHistory", lang)} ({completed.length})
               </button>
             </div>
 
@@ -361,6 +368,10 @@ export default function DriverDashboardPage() {
                             {order.orderNumber}
                           </span>
                           <OrderStatusBadge status={order.status} />
+                          <PaymentBadge
+                            paymentType={order.paymentType}
+                            paymentStatus={order.paymentStatus}
+                          />
                           <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 border border-amber-200">
                             Fee {inr(order.deliveryFee)}
                           </span>
@@ -373,11 +384,22 @@ export default function DriverDashboardPage() {
                       </div>
                       <div className="text-right">
                         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                          Collect ({order.paymentType})
+                          {order.paymentType === "COD"
+                            ? tr("collectCash", lang)
+                            : order.paymentStatus === "paid"
+                            ? "UPI Paid"
+                            : "UPI (Verify)"}
                         </p>
                         <p className="text-xl font-black text-slate-900">
-                          {inr(order.totalAmount)}
+                          {order.paymentType === "COD"
+                            ? inr(order.totalAmount)
+                            : `${inr(order.totalAmount)}`}
                         </p>
+                        {order.upiTxnRef && (
+                          <p className="font-mono text-[10px] text-slate-500">
+                            UTR: {order.upiTxnRef}
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -409,6 +431,20 @@ export default function DriverDashboardPage() {
                             ({order.customerMobile})
                           </span>
                         </p>
+                        {(order.villageSahi || order.landmark) && (
+                          <div className="my-1 flex flex-wrap gap-1.5 text-[11px] font-bold">
+                            {order.villageSahi && (
+                              <span className="rounded-full bg-brand-100 px-2 py-0.5 text-brand-800">
+                                📍 {order.villageSahi}
+                              </span>
+                            )}
+                            {order.landmark && (
+                              <span className="rounded-full bg-white px-2 py-0.5 text-slate-700 border border-slate-200">
+                                Near {order.landmark}
+                              </span>
+                            )}
+                          </div>
+                        )}
                         <p className="text-xs text-slate-600">
                           {order.deliveryAddress}
                         </p>
@@ -438,7 +474,7 @@ export default function DriverDashboardPage() {
                         >
                           {busyOrderId === order.id
                             ? "Claiming..."
-                            : "Claim / Accept Delivery"}
+                            : tr("claimDelivery", lang)}
                         </button>
                       </div>
                     )}
@@ -454,7 +490,7 @@ export default function DriverDashboardPage() {
                           >
                             {busyOrderId === order.id
                               ? "Updating..."
-                              : "Mark Picked Up"}
+                              : tr("markPickedUp", lang)}
                           </button>
                         )}
                         {order.status === "picked_up" && (
@@ -466,7 +502,7 @@ export default function DriverDashboardPage() {
                           >
                             {busyOrderId === order.id
                               ? "Updating..."
-                              : "Mark Delivered"}
+                              : tr("markDelivered", lang)}
                           </button>
                         )}
                       </div>

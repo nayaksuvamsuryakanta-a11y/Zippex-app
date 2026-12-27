@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { LanguageToggle } from "@/components/LanguageToggle";
+import { tr, useLang } from "@/lib/i18n";
+
 type NavItem = { href: string; label: string; active?: boolean };
 
 export function Navbar({
@@ -16,6 +19,7 @@ export function Navbar({
   items?: NavItem[];
 }) {
   const router = useRouter();
+  const [lang] = useLang();
   const [loggingOut, setLoggingOut] = useState(false);
 
   const roleBadge = {
@@ -77,6 +81,7 @@ export function Navbar({
         </nav>
 
         <div className="flex items-center gap-2">
+          <LanguageToggle />
           {userLabel && (
             <span className="hidden text-xs font-medium text-slate-500 md:inline">
               {userLabel}
@@ -87,7 +92,7 @@ export function Navbar({
             disabled={loggingOut}
             className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
           >
-            {loggingOut ? "Exiting..." : "Logout"}
+            {loggingOut ? "..." : tr("logout", lang)}
           </button>
         </div>
       </div>
